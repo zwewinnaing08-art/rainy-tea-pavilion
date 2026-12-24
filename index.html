@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雨歇茶钓 · 雨雾渡口</title>
+  <meta name="description" content="江南雨夜 2.5D 像素微经营与垂钓小游戏：在水雾缭绕的茶亭里听雨、垂钓、举杯碰茶，等一场雨歇破晓。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b83b32'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f8efe4' font-family='serif'%3E%E8%8C%B6%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="seal">茶</span>
+        <div class="brand-text">
+          <h1>雨歇茶钓 · 雨雾渡口</h1>
+          <p class="subtitle hide-xs">640×360 微光像素 · 随客流转晴雨 · 举杯听风</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="mood-group" id="mood-group" role="group" aria-label="天色与天气">
+          <button data-mood="follow" class="mood-btn">随客</button>
+          <button data-mood="rainy_night" class="mood-btn">雨夜</button>
+          <button data-mood="dawn_mist" class="mood-btn">晨雾</button>
+          <button data-mood="celadon_day" class="mood-btn">晴昼</button>
+          <button data-mood="dusk_glow" class="mood-btn">暮霞</button>
+        </div>
+        <button id="audio-btn" class="pill-btn" title="开启或关闭环境音与古琴">
+          <span id="audio-dot" class="dot"></span>
+          <span id="audio-label">雅音: 关</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="game" width="640" height="360"></canvas>
+
+        <!-- Minimal in-stage HUD pill -->
+        <div class="hud-chip">
+          <span id="hud-mood" class="serif-name">墨蓝雨夜</span>
+          <span class="sep">|</span>
+          <span>茶币 <strong id="hud-coins">30</strong></span>
+        </div>
+
+        <!-- Subtle floating dialogue card (for dual-guest toasts, arrivals, keepsakes) -->
+        <div id="dialogue-bar" class="dialogue-bar hidden" aria-live="polite">
+          <span id="dlg-speaker" class="dlg-speaker">撑伞橘猫</span>
+          <span id="dlg-text" class="dlg-text"></span>
+        </div>
+
+        <!-- Quiet poetic toast -->
+        <div id="toast-box" class="toast-box"></div>
+
+        <!-- Tea Brewing Overlay -->
+        <div id="brew-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-head">
+              <div>
+                <div class="modal-title-row">
+                  <span class="seal sm">沏</span>
+                  <h2 id="brew-guest-name" class="serif-name">撑伞橘猫</h2>
+                </div>
+                <p id="brew-guest-line" class="brew-line"></p>
+              </div>
+              <button id="brew-close" class="ghost-btn">稍后</button>
+            </div>
+
+            <div class="brew-section">
+              <div class="brew-label-row">
+                <span>选用茶引</span>
+                <span id="brew-want-hint" class="amber-txt"></span>
+              </div>
+              <div id="brew-tea-list" class="tea-grid"></div>
+            </div>
+
+            <div class="brew-section">
+              <div class="brew-label-row">
+                <span>控温注水（按住至金区松开）</span>
+                <span id="brew-quality-tag" class="amber-txt">待注水</span>
+              </div>
+              <div class="gauge-track">
+                <div id="brew-sweet-zone" class="gauge-zone"></div>
+                <div id="brew-progress" class="gauge-fill"></div>
+              </div>
+            </div>
+
+            <button id="brew-pour-btn" class="pour-btn">按住注水 · 松开奉茶</button>
+          </div>
+        </div>
+
+        <!-- Ending Cutscene Poetic Overlay -->
+        <div id="ending-overlay" class="ending-overlay hidden">
+          <div class="ending-poem">
+            <p id="end-line-1" class="poem-line">雨霁云开，远山初显。</p>
+            <p id="end-line-2" class="poem-line">旧客留灯渡口，各赴前程。</p>
+            <p id="end-line-3" class="poem-line">一盏浮光仍温，常待归人。</p>
+          </div>
+          <div class="ending-footer">
+            <div id="end-seal" class="end-seal">
+              <span class="seal lg">雨歇 · 茶温</span>
+            </div>
+            <button id="end-continue" class="end-btn">留在破晓庭院</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Action Bar -->
+      <div class="action-bar">
+        <div class="primary-actions">
+          <button id="btn-fish" class="act-btn fish-btn">抛竿垂钓</button>
+          <button id="btn-tea" class="act-btn tea-btn">
+            招呼茶客 <span id="tea-badge" class="badge hidden">1</span>
+          </button>
+          <span class="hint-txt hide-xs">点击地面走动 · WASD / 方向键 · 点池塘抛竿 · 点茶亭/客人沏茶</span>
+        </div>
+
+        <div class="drawer-tabs">
+          <button data-tab="decor" class="tab-btn">诗意置景</button>
+          <button data-tab="codex" class="tab-btn">渔获茶引 <span id="codex-count">0/10</span></button>
+          <button data-tab="notes" class="tab-btn">渡口小记</button>
+          <button data-tab="scroll" class="tab-btn">壁上长卷</button>
+        </div>
+      </div>
+
+      <!-- Expandable Drawer -->
+      <section id="drawer-panel" class="drawer-panel hidden">
+        <div class="drawer-head">
+          <h3 id="drawer-title" class="serif-name">诗意置景</h3>
+          <button id="drawer-close" class="ghost-btn">收起</button>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

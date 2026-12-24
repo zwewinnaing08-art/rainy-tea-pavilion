@@ -1,0 +1,73 @@
+{
+  "cell": 48,
+  "footY": 45,
+  "fps": 4,
+  "characters": {
+    "keeper": {
+      "row": 0,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    },
+    "tanuki": {
+      "row": 1,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    },
+    "fox": {
+      "row": 2,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    },
+    "scholar": {
+      "row": 3,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    },
+    "frog": {
+      "row": 4,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    },
+    "cat": {
+      "row": 5,
+      "idle": {
+        "col": 0,
+        "frames": 1
+      },
+      "toast_tea": {
+        "col": 1,
+        "frames": 4
+      }
+    }
+  }
+}
