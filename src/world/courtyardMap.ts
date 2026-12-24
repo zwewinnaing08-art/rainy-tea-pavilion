@@ -25,7 +25,7 @@ export const TABLE_POS = { x: 444, y: 168 };
 export const STOVE_POS = { x: 540, y: 158 };
 export const SCROLL_POS = { x: 444, y: 108 }; // Interior hanging blank ink-wash scroll
 export const PIER_CAT_POS = { x: 206, y: 220 };
-export const STONE_LANTERN_POS = { x: 274, y: 184 };
+export const STONE_LANTERN_POS = { x: 274, y: 174 };
 export const CAST_STAND_POS = { x: 172, y: 252 };
 
 /** Walkable 3/4 oblique mask (checks bluestone terrace, pavilion floor, bridge, fishing pier). */

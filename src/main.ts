@@ -171,6 +171,7 @@ const player = {
   waypoints: [] as Array<{ x: number; y: number }>,
   facing: 1,
   moving: false,
+  running: false,
   walkT: 0,
   anim: 'idle' as 'idle' | 'toast_tea',
   toastFrame: 0
@@ -204,6 +205,7 @@ function spawnGuest(id: GuestId, seatIdx: 0 | 1, state: ActiveGuest['state']): A
     y: state === 'waiting' ? SEATS[seatIdx].y : 186,
     facing: seatIdx === 0 ? 1 : -1,
     animFrame: 0,
+    walkT: 0,
     stateTimer: 0,
     toastTimer: 0
   };
@@ -924,15 +926,19 @@ function update(dt: number): void {
   if (toastSparkle > 0) toastSparkle = Math.max(0, toastSparkle - dt * 0.85);
 
   if (!endingActive && entered) {
+    const shiftHeld = Boolean(keys.ShiftLeft || keys.ShiftRight);
     let mx = 0, my = 0;
     if (keys.ArrowLeft || keys.KeyA) mx -= 1;
     if (keys.ArrowRight || keys.KeyD) mx += 1;
     if (keys.ArrowUp || keys.KeyW) my -= 1;
     if (keys.ArrowDown || keys.KeyS) my += 1;
     if (mx !== 0 || my !== 0) {
+      player.running = shiftHeld;
+      const spdX = player.running ? 148 : 90;
+      const spdY = player.running ? 112 : 70;
       const len = Math.hypot(mx, my);
-      const nx = player.x + (mx / len) * 90 * dt;
-      const ny = player.y + (my / len) * 70 * dt;
+      const nx = player.x + (mx / len) * spdX * dt;
+      const ny = player.y + (my / len) * spdY * dt;
       if (isWalkable(nx, player.y)) player.x = nx;
       if (isWalkable(player.x, ny)) player.y = ny;
       player.tx = player.x;
@@ -940,36 +946,54 @@ function update(dt: number): void {
       player.waypoints = [];
       if (mx !== 0) player.facing = Math.sign(mx);
       player.moving = true;
-      player.walkT += dt * 10;
+      player.walkT += dt * (player.running ? 18 : 11);
     } else {
       const dx = player.tx - player.x;
       const dy = player.ty - player.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 3.5) {
-        const sp = 94 * dt;
+        player.running = shiftHeld || player.waypoints.length > 0 || dist > 96;
+        const sp = (player.running ? 144 : 94) * dt;
         const nx = player.x + (dx / dist) * Math.min(sp, dist);
         const ny = player.y + (dy / dist) * Math.min(sp, dist);
         if (isWalkable(nx, ny)) {
           player.x = nx; player.y = ny;
           if (Math.abs(dx) > 1) player.facing = Math.sign(dx);
-          player.moving = true; player.walkT += dt * 10;
+          player.moving = true; player.walkT += dt * (player.running ? 18 : 11);
         } else if (isWalkable(nx, player.y)) {
-          player.x = nx; player.moving = true; player.walkT += dt * 10;
+          player.x = nx; player.moving = true; player.walkT += dt * (player.running ? 18 : 11);
         } else if (isWalkable(player.x, ny)) {
-          player.y = ny; player.moving = true; player.walkT += dt * 10;
+          player.y = ny; player.moving = true; player.walkT += dt * (player.running ? 18 : 11);
         } else {
           player.tx = player.x; player.ty = player.y;
-          player.waypoints = []; player.moving = false;
+          player.waypoints = []; player.moving = false; player.running = false;
         }
       } else if (player.waypoints.length > 0) {
         const next = player.waypoints.shift()!;
         player.tx = next.x; player.ty = next.y;
       } else {
         player.moving = false;
+        player.running = false;
       }
+    }
+    // Crisp footstep puddle splashes / dust puffs while walking or running
+    if (player.moving && Math.random() < dt * (player.running ? 16 : 6)) {
+      const wet = rainIntensity > 0.1 && player.x < 320;
+      particles.push({
+        x: player.x - player.facing * 5 + (Math.random() - 0.5) * 6,
+        y: player.y - 1,
+        vx: -player.facing * (8 + Math.random() * 14),
+        vy: wet ? -14 - Math.random() * 10 : -4 - Math.random() * 6,
+        life: wet ? 0.35 : 0.45,
+        maxLife: wet ? 0.35 : 0.45,
+        color: wet ? '#cde3ea' : '#cfc2aa',
+        size: player.running ? 2 : 1,
+        kind: wet ? 'splash' : 'dust'
+      });
     }
   } else if (endingActive) {
     player.moving = false;
+    player.running = false;
     player.toastFrame = Math.floor(time * 3.5) % 4;
   }
 
@@ -1103,6 +1127,7 @@ function update(dt: number): void {
           }
         } else {
           g.x += (dx / d) * 44 * dt; g.y += (dy / d) * 32 * dt; g.facing = dx >= 0 ? 1 : -1;
+          g.walkT += dt * 10;
         }
       } else if (g.state === 'toasting') {
         g.animFrame = (g.animFrame + dt * 3.8) % 4;
@@ -1114,6 +1139,7 @@ function update(dt: number): void {
         if (g.stateTimer <= 0) g.state = 'leaving';
       } else if (g.state === 'leaving') {
         g.x -= 36 * dt; g.facing = -1;
+        g.walkT += dt * 10;
         if (g.x < (tpl.boat ? 96 : 272)) {
           if (tpl.boat && boat.active) boat.leaving = true;
           guests.splice(i, 1);

@@ -47,7 +47,11 @@ export class SpriteAtlas {
     }
   }
 
-  /** Draw a character anchored cleanly at foot center (x, footY). */
+  /**
+   * Draw a character anchored cleanly at foot center (x, footY).
+   * Includes real split-slice leg stride kinematics for distinct walk and run motion
+   * even before custom directional sheets are supplied.
+   */
   drawCharacter(
     ctx: CanvasRenderingContext2D,
     id: CharacterId,
@@ -56,7 +60,9 @@ export class SpriteAtlas {
     anim: 'idle' | 'toast_tea',
     frameIdx: number,
     flipX = false,
-    bobY = 0
+    bobY = 0,
+    moveState: 'idle' | 'walk' | 'run' = 'idle',
+    stridePhase = 0
   ): boolean {
     if (!this.ready || !this.sheet || !this.meta) return false;
     const entry = this.meta.characters[id];
@@ -71,13 +77,35 @@ export class SpriteAtlas {
     const dy = Math.round(footY - anchorY + bobY);
 
     ctx.save();
-    if (flipX) {
-      ctx.translate(dx, dy);
-      ctx.scale(-1, 1);
-      ctx.drawImage(this.sheet, sx, sy, cell, cell, -cell / 2, 0, cell, cell);
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(dx, dy);
+    if (flipX) ctx.scale(-1, 1);
+
+    if (anim === 'idle' && (moveState === 'walk' || moveState === 'run')) {
+      const isRun = moveState === 'run';
+      const s = Math.sin(stridePhase);
+      const liftL = Math.max(0, Math.round(s * (isRun ? 2 : 1)));
+      const liftR = Math.max(0, Math.round(-s * (isRun ? 2 : 1)));
+      const slideL = Math.round(s * (isRun ? 2 : 1));
+      const slideR = Math.round(-s * (isRun ? 2 : 1));
+      const torsoLean = isRun ? 1 : 0;
+      const torsoBob = -Math.round(Math.abs(s) * (isRun ? 2 : 1));
+      const splitY = 34; // knee/boot split line inside 48x48 cell
+      const overlap = 4; // source overlap drawn behind torso so bounce never splits ankles
+      const halfW = cell / 2;
+      const legSrcY = splitY - overlap;
+      const legH = cell - legSrcY;
+
+      // Left leg/boot slice alternating forward/up
+      ctx.drawImage(this.sheet, sx, sy + legSrcY, halfW, legH, -halfW + slideL, legSrcY - liftL, halfW, legH);
+      // Right leg/boot slice counter-phase
+      ctx.drawImage(this.sheet, sx + halfW, sy + legSrcY, halfW, legH, slideR, legSrcY - liftR, halfW, legH);
+      // Upper body (head + cloak + arms) with rhythmic bounce & forward lean
+      ctx.drawImage(this.sheet, sx, sy, cell, splitY, -halfW + torsoLean, torsoBob, cell, splitY);
     } else {
-      ctx.drawImage(this.sheet, sx, sy, cell, cell, Math.round(dx - cell / 2), dy, cell, cell);
+      ctx.drawImage(this.sheet, sx, sy, cell, cell, -cell / 2, 0, cell, cell);
     }
+
     ctx.restore();
     return true;
   }
