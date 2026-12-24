@@ -75,3 +75,14 @@ test('loadSave falls back cleanly on corrupt JSON', () => {
   assert.equal(fallback.version, 1);
   assert.ok(fallback.coins > 0);
 });
+
+test('all 14 decor anchors map cleanly onto 3D diorama coordinates', async () => {
+  const { DECOR_ANCHORS } = await import('../src/gameplay/data.ts');
+  const { DECOR_ANCHORS_3D } = await import('../src/diorama/dioramaData.ts');
+  assert.equal(DECOR_ANCHORS.length, 14);
+  for (const a of DECOR_ANCHORS) {
+    const p = DECOR_ANCHORS_3D[a.id];
+    assert.ok(p, `missing 3D anchor coordinates for ${a.id}`);
+    assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+  }
+});

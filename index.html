@@ -2,127 +2,138 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>雨歇茶钓 · 雨雾渡口</title>
-  <meta name="description" content="在江南雨夜的水上茶亭里听雨、垂钓、沏茶、举杯碰茶，等一场雨歇破晓。" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%239f3128'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f6ecd9' font-family='serif'%3E%E8%8C%B6%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%234f7b58'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23f5c95b'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <main id="viewport" class="viewport">
-    <!-- Full-bleed crisp 640x360 pixel stage -->
-    <canvas id="game" width="640" height="360" aria-label="雨歇茶钓游戏画面"></canvas>
+  <div id="viewport"></div>
 
-    <!-- Diegetic micro hover label (1-2 chars inside the world, zero clutter) -->
-    <div id="hover-tag" class="hover-tag hidden" aria-hidden="true"></div>
-
-    <!-- Opening Title Screen (Vertical Calligraphy Colophon, dissolves on Enter & unlocks audio) -->
-    <section id="title-screen" class="title-screen" aria-label="游戏开场">
-      <div class="title-colophon">
-        <div class="title-sub vertical-text">雨雾渡口</div>
-        <h1 class="title-main vertical-text">雨歇茶钓</h1>
-      </div>
-      <button id="enter-btn" class="seal-btn enter-btn">
-        <span>入亭</span>
-      </button>
-    </section>
-
-    <!-- Subtle top-left ink ledger (no heavy box, blends into the rainy night) -->
-    <div id="hud-corner" class="hud-corner hidden">
-      <span id="hud-mood" class="ink-txt">墨蓝雨夜</span>
-      <span class="ink-dot">·</span>
-      <span id="hud-coins" class="ink-txt">三十六文</span>
+  <!-- Frameless vertical calligraphy opening overlay -->
+  <div id="title-overlay">
+    <div class="title-colophon">
+      <div class="title-main">雨歇茶钓</div>
+      <div class="title-sub">雨雾渡口</div>
     </div>
+    <button id="btn-enter" class="seal-enter">入亭</button>
+  </div>
 
-    <!-- Minimal top-right square seal buttons -->
-    <nav id="corner-nav" class="corner-nav hidden" aria-label="庭院菜单">
-      <div class="weather-anchor">
-        <button id="btn-nav-weather" class="seal-nav" title="晴雨流转">晴</button>
-        <div id="weather-pop" class="weather-pop hidden" role="menu">
-          <button data-mood="follow" class="w-opt">随客</button>
-          <button data-mood="rainy_night" class="w-opt">雨夜</button>
-          <button data-mood="dawn_mist" class="w-opt">晨雾</button>
-          <button data-mood="celadon_day" class="w-opt">晴昼</button>
-          <button data-mood="dusk_glow" class="w-opt">暮霞</button>
-        </div>
-      </div>
-      <button id="btn-nav-decor" class="seal-nav" title="庭院置景">置</button>
-      <button id="btn-nav-book" class="seal-nav" title="长卷 · 图鉴 · 小记">卷</button>
-      <button id="btn-nav-audio" class="seal-nav muted" title="雨声与古琴">静</button>
-    </nav>
-
-    <!-- Touch-friendly subtle floating seals (mobile/touch viewports only) -->
-    <div id="touch-seals" class="touch-seals hidden">
-      <button id="touch-fish" class="touch-seal">钓</button>
-      <button id="touch-tea" class="touch-seal tea">茶</button>
+  <!-- Minimal top-left retro pixel controls -->
+  <div id="hud-tl" class="hud-tl hidden">
+    <div class="pill-group" id="mood-bar">
+      <button class="mood-btn active" data-mood="follow">随客</button>
+      <button class="mood-btn" data-mood="celadon_day">晴</button>
+      <button class="mood-btn" data-mood="dawn_mist">雾</button>
+      <button class="mood-btn" data-mood="dusk_glow">霞</button>
+      <button class="mood-btn" data-mood="rainy_night">雨</button>
     </div>
+    <div class="pill-group" id="res-bar">
+      <button class="res-btn" data-res="384">384p</button>
+      <button class="res-btn active" data-res="480">480p</button>
+      <button class="res-btn" data-res="640">640p</button>
+      <button class="res-btn" data-res="0">HD</button>
+    </div>
+  </div>
 
-    <!-- Compact bottom-center Bookmark Dialogue Bar with real 48x48 pixel portrait! -->
-    <div id="dialogue-bar" class="dialogue-bar hidden" aria-live="polite">
-      <div class="dlg-portrait-wrap">
-        <canvas id="dlg-avatar" width="48" height="48" class="dlg-avatar"></canvas>
+  <!-- Minimal top-right wood/parchment seals -->
+  <div id="hud-tr" class="hud-tr hidden">
+    <div class="coin-pill"><span class="coin-dot"></span><span id="hud-coins">36</span> 文</div>
+    <button id="btn-reset-cam" class="icon-btn" title="回正视角">正</button>
+    <button id="btn-decor" class="icon-btn" title="诗意置景">置</button>
+    <button id="btn-journal" class="icon-btn" title="手帐长卷 (Tab)">卷</button>
+    <button id="btn-audio" class="icon-btn" title="雨声与古琴">音</button>
+  </div>
+
+  <div id="hud-hint" class="hud-hint hidden">WASD / 点击地面漫步 · Shift 快跑 · 拖拽旋转 · 滚轮缩放 · 栈道按 F 垂钓</div>
+
+  <!-- Contextual action pill -->
+  <button id="ctx-prompt"></button>
+  <div id="bite-badge">!</div>
+  <div id="reel-bar"><div id="reel-fill"></div></div>
+
+  <!-- Bookmark dialogue bar with 48x48 pixel avatar -->
+  <div id="dialogue-bar" class="dialogue-bar">
+    <canvas id="dlg-avatar" width="48" height="48"></canvas>
+    <div class="dlg-body">
+      <div id="dlg-speaker" class="dlg-speaker"></div>
+      <div id="dlg-text" class="dlg-text"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight bottom-right lacquer tea-brewing tray -->
+  <div id="tea-tray" class="tea-tray hidden">
+    <div class="tray-head">
+      <canvas id="tray-avatar" width="40" height="40"></canvas>
+      <div>
+        <div id="tray-guest" class="tray-guest">避雨旅人</div>
+        <div id="tray-want" class="tray-want">偏爱温茶</div>
       </div>
-      <div class="dlg-copy">
-        <div id="dlg-speaker" class="dlg-speaker">撑伞橘猫</div>
-        <p id="dlg-text" class="dlg-text"></p>
+      <button id="tray-close" class="tray-x">✕</button>
+    </div>
+    <div id="tea-choices" class="tea-choices"></div>
+    <div id="pour-area" class="pour-area hidden">
+      <div class="pour-track">
+        <div class="pour-gold"></div>
+        <div id="pour-fill" class="pour-fill"></div>
+      </div>
+      <button id="btn-pour" class="btn-pour">按住注水至金区松开</button>
+    </div>
+  </div>
+
+  <!-- Tactile hand-stamped Catch Card Popup -->
+  <div id="catch-card">
+    <div class="card-paper">
+      <div class="card-stamp">已捕获</div>
+      <div id="card-fish-art"></div>
+      <div id="card-name"></div>
+      <div id="card-sub"></div>
+      <div id="card-stats"></div>
+      <div id="card-desc"></div>
+      <button id="card-ok">收入手帐</button>
+    </div>
+  </div>
+
+  <!-- Spiral-Bound Field Notebook (壁上长卷 / 塘鱼图鉴 / 手记与器具) -->
+  <div id="journal-modal">
+    <div class="notebook">
+      <div class="nb-page nb-left">
+        <div class="nb-title">雨雾渡口 · 手帐</div>
+        <div class="polaroid">
+          <div class="polaroid-img"></div>
+          <div id="nb-mood-label">青瓷晴昼 · 莲塘茶亭</div>
+        </div>
+        <div class="nb-summary" id="journal-summary"></div>
+        <div class="nb-tabs">
+          <button class="nb-tab active" data-tab="scroll">壁上长卷</button>
+          <button class="nb-tab" data-tab="codex">塘鱼图鉴</button>
+          <button class="nb-tab" data-tab="notes">手记与器具</button>
+        </div>
+      </div>
+      <div class="nb-spine"></div>
+      <div class="nb-page nb-right">
+        <div class="nb-title">
+          <span id="nb-right-title">壁上长卷（六印）</span>
+          <button id="journal-close">✕</button>
+        </div>
+        <div id="nb-panel-scroll" class="nb-panel"></div>
+        <div id="nb-panel-codex" class="nb-panel hidden"></div>
+        <div id="nb-panel-notes" class="nb-panel hidden"></div>
       </div>
     </div>
+  </div>
 
-    <!-- Whisper-quiet top-center poetic notice -->
-    <div id="toast-box" class="toast-box" aria-live="polite"></div>
-
-    <!-- Bottom-Right Lightweight Lacquer Wood Tea-Brewing Tray (never blocks pavilion!) -->
-    <aside id="brew-tray" class="brew-tray hidden" aria-label="沏茶木匣">
-      <div class="tray-head">
-        <div class="tray-title-row">
-          <canvas id="brew-avatar" width="48" height="48" class="tray-avatar"></canvas>
-          <div>
-            <h2 id="brew-guest-name" class="tray-name">撑伞橘猫</h2>
-            <p id="brew-want-hint" class="tray-hint">偏爱 · 莲心雨露</p>
-          </div>
-        </div>
-        <button id="brew-close" class="wood-x" title="暂歇">×</button>
-      </div>
-
-      <p id="brew-guest-line" class="tray-line"></p>
-
-      <div id="brew-tea-list" class="tray-teas"></div>
-
-      <div class="tray-gauge-block">
-        <div class="tray-gauge-label">
-          <span>候火注水</span>
-          <span id="brew-quality-tag">按住注水</span>
-        </div>
-        <div class="tray-gauge">
-          <div id="brew-sweet-zone" class="tray-sweet"></div>
-          <div id="brew-progress" class="tray-fill"></div>
-        </div>
-      </div>
-
-      <button id="brew-pour-btn" class="seal-btn tray-pour">按住注水 · 松开奉茶</button>
-    </aside>
-
-    <!-- Slide-in Lacquer/Paper Book Panel (Decor OR Scroll/Codex/Notes unified) -->
-    <aside id="book-panel" class="book-panel hidden" aria-label="渡口册页">
-      <div class="book-head">
-        <div id="book-tabs" class="book-tabs"></div>
-        <button id="book-close" class="wood-x" title="合上">×</button>
-      </div>
-      <div id="book-body" class="book-body"></div>
-    </aside>
-
-    <!-- Frameless Vertical-Colophon Dawn Ending Overlay (floats straight in the clearing mist!) -->
-    <section id="ending-overlay" class="ending-overlay hidden" aria-label="雨歇破晓">
-      <div class="ending-colophon">
-        <p id="end-line-1" class="v-poem-line vertical-text">雨霁云开，远山初显。</p>
-        <p id="end-line-2" class="v-poem-line vertical-text">旧客留灯渡口，各赴前程。</p>
-        <p id="end-line-3" class="v-poem-line vertical-text">一盏浮光仍温，常待归人。</p>
-      </div>
-      <div class="ending-stamp-wrap">
-        <div id="end-seal" class="end-seal-stamp vertical-text">雨歇茶温</div>
-        <button id="end-continue" class="end-continue">留宿清晨</button>
-      </div>
-    </section>
-  </main>
+  <!-- Frameless dawn lantern-release vertical ending colophon -->
+  <div id="ending-overlay" class="ending-overlay hidden">
+    <div class="ending-colophon">
+      <span>雨霁云开，远山初显。</span>
+      <span>旧客留灯渡口，各赴前程。</span>
+      <span>一盏浮光仍温，常待归人。</span>
+    </div>
+    <div class="ending-footer">
+      <div class="ending-stamp">雨歇茶温</div>
+      <button id="btn-end-stay" class="btn-end-stay">留宿清晨</button>
+    </div>
+  </div>
 
   <script type="module" src="/src/main.ts"></script>
 </body>
