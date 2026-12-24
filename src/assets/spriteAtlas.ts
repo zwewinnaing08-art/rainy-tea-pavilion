@@ -82,6 +82,26 @@ export class SpriteAtlas {
     return true;
   }
 
+  /** Draw a cropped crisp pixel portrait onto a small HUD canvas (dialogue bar / tea tray). */
+  drawPortrait(
+    ctx: CanvasRenderingContext2D,
+    id: CharacterId,
+    anim: 'idle' | 'toast_tea' = 'idle',
+    frameIdx = 0
+  ): boolean {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    if (!this.ready || !this.sheet || !this.meta) return false;
+    const entry = this.meta.characters[id];
+    if (!entry) return false;
+    const cell = this.meta.cell;
+    const def = entry[anim];
+    const col = def.col + (Math.floor(frameIdx) % def.frames);
+    ctx.imageSmoothingEnabled = false;
+    // Focus gently on head & shoulders from the 48x48 sprite cell
+    ctx.drawImage(this.sheet, col * cell + 6, entry.row * cell + 2, 36, 36, 0, 0, ctx.canvas.width, ctx.canvas.height);
+    return true;
+  }
+
   /** Helper returning the cell size for shadow/bubble offset calculations. */
   get cellSize(): number {
     return this.meta?.cell ?? 48;

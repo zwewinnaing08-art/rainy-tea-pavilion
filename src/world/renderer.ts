@@ -508,8 +508,13 @@ export class CourtyardRenderer {
     ctx.fillStyle = rgb(pal.waterBot, pal.isNight ? 0.28 : 0.18);
     ctx.fillRect(0, WATER_Y, VIEW_W, pondH);
 
-    // Horizon waterline sparkle
+    // Horizon waterline sparkle + drifting misty water ribbons
     px(ctx, 0, WATER_Y, VIEW_W, 1, 'rgba(218, 232, 230, 0.30)');
+    const mShift = Math.sin(time * 0.24) * 32;
+    ctx.fillStyle = pal.isNight ? `rgba(116, 152, 166, ${(pal.mistAlpha * 0.55).toFixed(3)})` : `rgba(236, 236, 224, ${(pal.mistAlpha * 0.55).toFixed(3)})`;
+    ctx.fillRect(Math.round(30 + mShift), WATER_Y - 7, 175, 5);
+    ctx.fillRect(Math.round(280 - mShift), WATER_Y - 5, 200, 4);
+    ctx.fillRect(Math.round(490 + mShift * 0.6), WATER_Y - 8, 130, 5);
 
     // Shimmering vertical lantern reflection streaks
     if (pal.lanternPower > 0.28) {
